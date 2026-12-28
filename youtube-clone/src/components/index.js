@@ -1,10 +1,16 @@
 export { default as Navbar } from "./Navbar";
 export { default as ChannelDetail } from "./ChannelDetail";
-export { default as VideoDetail } from "./VeideoDetail";
+export { default as VideoDetail } from "./VideoDetail";
 export { default as SearchFeed } from "./SearchFeed";
 export { default as Feed } from "./Feed";
+export { default as NotFound } from "./NotFound";
 export { default as SearchBar } from "./SearchBar";
 export { default as Sidebar } from "./Sidebar";
 export { default as Videos } from "./Videos";
 export { default as VideoCard } from "./VideoCard";
 export { default as ChannelCard } from "./ChannelCard";
+export { default as Thumbnail } from "./Thumbnail";
+export { default as ChannelAvatar } from "./ChannelAvatar";
+export { default as Description } from "./Description";
+export { default as Message } from "./Message";
+export { default as ApiErrorMessage } from "./ApiErrorMessage";

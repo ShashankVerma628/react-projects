@@ -1,44 +1,44 @@
-import { Stack, Box, Typography } from "@mui/material";
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { categoryGroups, categoryPath } from "../utils/constants";
 
-import { categories } from "../utils/constants";
+// A grouped list beside the feed on wide screens, one scrolling row on small ones.
+function Sidebar({ selectedCategory }) {
+  const navRef = useRef(null);
 
-function Sidebar({ selectedCategory, setSelectedCategory }) {
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector("[aria-current]");
+    if (link && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    }
+  }, [selectedCategory]);
+
   return (
-    <Stack
-      direction="row"
-      sx={{
-        height: { sx: "auto", md: "95%" },
-        flexDirection: { md: "column" },
-      }}
+    <nav
+      className="categories"
+      aria-label="Categories"
+      ref={navRef}
+      onFocus={(e) => e.target.scrollIntoView({ block: "nearest", inline: "nearest" })}
     >
-      {categories.map((category) => (
-        <button
-          onClick={() => setSelectedCategory(category.name)}
-          key={category.name}
-          className="category-btn"
-          style={{
-            background: category.name === selectedCategory && "#FC1503",
-            color: "white",
-          }}
-        >
-          <span
-            style={{
-              color: category.name === selectedCategory ? "white" : "red",
-              marginRight: "15px",
-            }}
-          >
-            {category.icon}
-          </span>
-          <span
-            style={{
-              opacity: category.name === selectedCategory ? "1" : "0.8",
-            }}
-          >
-            {category.name}
-          </span>
-        </button>
+      {categoryGroups.map(({ heading, categories }) => (
+        <div className="category-group" key={heading}>
+          <h2>{heading}</h2>
+          <ul>
+            {categories.map((name) => (
+              <li key={name}>
+                <Link
+                  to={categoryPath(name)}
+                  aria-current={name === selectedCategory ? "page" : undefined}
+                >
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </Stack>
+    </nav>
   );
 }
 

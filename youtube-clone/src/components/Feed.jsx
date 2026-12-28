@@ -1,52 +1,26 @@
-import { useState, useEffect } from "react";
-import { Box, Stack, Typography } from "@mui/material";
+import { useSearchParams } from "react-router-dom";
+
 import { Sidebar, Videos } from "./";
-import { fetchFromAPI } from "../utils/fetchFromAPI";
+import { categories, defaultCategory } from "../utils/constants";
+import { useApi } from "../utils/useApi";
+import { usePageTitle } from "../utils/usePageTitle";
 
 const Feed = () => {
-  const [selectedCategory, setSelectedCategory] = useState("New");
-  const [videos, setVideos] = useState([]);
+  const [searchParams] = useSearchParams();
+  const requested = searchParams.get("category");
+  const category = categories.includes(requested) ? requested : defaultCategory;
 
-  useEffect(() => {
-    fetchFromAPI(`search?part=snippet&q=${selectedCategory}`).then((data) => {
-      setVideos(data.items);
-    });
-  }, [selectedCategory]);
+  const feed = useApi("search", { part: "snippet", q: category, maxResults: 50 });
+  usePageTitle(category === defaultCategory ? "" : category);
 
   return (
-    <Stack sx={{ flexDirection: { sx: "column", md: "row" } }}>
-      <Box
-        sx={{
-          height: { sx: "auto", md: "92vh" },
-          borderRight: "1px solid #3d3d3d",
-          px: { sx: 0, md: 2 },
-        }}
-      >
-        <Sidebar
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-        />
-        <Typography
-          className="copyright"
-          variant="body2"
-          sx={{ mt: 1.5, color: "#fff" }}
-        >
-          Copyright 2022 Shashank Verma
-        </Typography>
-      </Box>
-      <Box p={2} sx={{ overflowY: "auto", height: "90vh", flex: 2 }}>
-        <Typography
-          variant="h4"
-          fontWeight="bold"
-          mb={2}
-          sx={{ color: "white" }}
-        >
-          {selectedCategory} <span style={{ color: "#F31503" }}>videos</span>
-        </Typography>
-
-        <Videos videos={videos} />
-      </Box>
-    </Stack>
+    <div className="feed">
+      <Sidebar selectedCategory={category} />
+      <section className="feed-videos" aria-labelledby="feed-title">
+        <h1 id="feed-title">{category}</h1>
+        <Videos {...feed} layout="feed" emptyText={`Nothing came back for ${category}. Pick another category.`} />
+      </section>
+    </div>
   );
 };
 
