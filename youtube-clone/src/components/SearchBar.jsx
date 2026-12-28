@@ -1,45 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Paper, IconButton } from "@mui/material";
-import { Search } from "@mui/icons-material";
+import Search from "@mui/icons-material/Search";
+
+import { searchPath, useSearchTerm } from "../utils/useSearchTerm";
 
 function SearchBar() {
-  const [searchTerm, setSearchTerm] = useState("");
-
   const navigate = useNavigate();
+  const currentTerm = useSearchTerm();
+  const [searchTerm, setSearchTerm] = useState(currentTerm);
+
+  useEffect(() => setSearchTerm(currentTerm), [currentTerm]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (searchTerm) {
-      navigate(`/search/${searchTerm}`);
-
-      setSearchTerm("");
-    }
+    const term = searchTerm.trim();
+    if (term) navigate(searchPath(term));
   };
 
   return (
-    <Paper
-      component="form"
-      onSubmit={handleSubmit}
-      sx={{
-        borderRadius: 20,
-        border: "1px solid #e3e3e3",
-        pl: 2,
-        boxShadow: "none",
-        mr: { sm: 5 },
-      }}
-    >
+    <form className="search-bar" role="search" onSubmit={handleSubmit}>
       <input
-        className="search-bar"
-        placeholder="Search..."
+        type="search"
+        aria-label="Search videos and channels"
+        placeholder="Search"
+        autoComplete="off"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
-      <IconButton type="submit" sx={{ p: "10px", color: "red" }}>
-        <Search />
-      </IconButton>
-    </Paper>
+      <button type="submit" aria-label="Search">
+        <Search fontSize="small" />
+      </button>
+    </form>
   );
 }
 

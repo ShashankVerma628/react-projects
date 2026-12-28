@@ -1,57 +1,45 @@
 import { Link } from "react-router-dom";
-import { Typography, Card, CardContent, CardMedia } from "@mui/material";
-import { CheckCircle } from "@mui/icons-material";
 
-import {
-  demoThumbnailUrl,
-  demoVideoUrl,
-  demoChannelTitle,
-  demoChannelUrl,
-  demoVideoTitle,
-} from "../utils/constants";
+import { Thumbnail } from "./";
+import { decodeText, fullDate, timeAgo } from "../utils/format";
+import { wasOpened } from "../utils/openedVideos";
 
-function VideoCard({
-  video: {
-    id: { videoId },
-    snippet,
-  },
-}) {
+const broadcastLabels = { live: "Live", upcoming: "Upcoming" };
+
+function VideoCard({ video, large, eager, hideChannel }) {
+  const { snippet } = video;
+  const path = `/video/${video.id.videoId}`;
+  const title = decodeText(snippet.title);
+  const broadcast = broadcastLabels[snippet.liveBroadcastContent];
+  const published = timeAgo(snippet.publishedAt);
+
   return (
-    <Card
-      sx={{
-        width: { xs: "100%", md: "320px" },
-        boxShadow: "none",
-        borderRadius: "none", 
-      }}
-    >
-      <Link to={videoId ? `/video/${videoId}` : demoVideoUrl}>
-        <CardMedia
-          alt={snippet?.title}
-          sx={{ width: "100%", height: 180 }}
-          image={snippet?.thumbnails?.high?.url}
-        />
+    <article className="video-card">
+      <Link to={path} className="thumb-link" tabIndex={-1} aria-hidden="true">
+        <Thumbnail thumbnails={snippet.thumbnails} large={large} eager={eager} />
       </Link>
-      <CardContent sx={{ backgroundColor: "#1e1e1e", height: "106px" }}>
-        <Link to={videoId ? `/video/${videoId}` : demoVideoUrl}>
-          <Typography variant="subtitle1" fontWeight="bold" color="#fff">
-            {snippet?.title.slice(0, 60) || demoVideoTitle.slice(0, 60)}
-          </Typography>
-        </Link>
-        <Link
-          to={
-            snippet?.channelId
-              ? `/channel/${snippet?.channelId}`
-              : demoChannelUrl
-          }
-        >
-          <Typography variant="subtitle2" fontWeight="bold" color="gray">
-            {snippet?.channelTitle.slice(0, 60) ||
-              demoChannelTitle.slice(0, 60)}
-            <CheckCircle sx={{ fontSize: 12, color: "gray", ml: "5px" }} />
-          </Typography>
-        </Link>
-      </CardContent>
-    </Card>
+      <div className="video-text">
+        <h3>
+          <Link to={path} className={`video-title${wasOpened(video.id.videoId) ? " opened" : ""}`} title={title}>
+            {title}
+          </Link>
+        </h3>
+        {!hideChannel && snippet.channelTitle && (
+          <p className="video-meta">
+            <Link to={`/channel/${snippet.channelId}`}>{decodeText(snippet.channelTitle)}</Link>
+          </p>
+        )}
+        <p className="video-meta">
+          {broadcast && (
+            <span className={`tag tag-${snippet.liveBroadcastContent}`}>{broadcast}</span>
+          )}
+          {published && <span title={fullDate(snippet.publishedAt)}>{published}</span>}
+        </p>
+        {snippet.description && (
+          <p className="video-description">{decodeText(snippet.description)}</p>
+        )}
+      </div>
+    </article>
   );
 }
 
